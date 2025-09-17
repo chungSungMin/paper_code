@@ -53,6 +53,9 @@ class WindowAttention(nn.Module):
         self.softmax = nn.Softmax(dim=-1)
 
     def forward(self, x, mask=None):
+        # B_ : 배치 * 윈도우 개수
+        # N : 윈도우 사이즈 ( 주로 49 )
+        # C : 임베딩 채널 
         B_, N, C = x.shape
         # qkv(x) -> [ B_, N, 3, num_h, head별 채널 ] -> [3, B_, num_h, N, head별 채널 ]
         qkv = self.qkv(x).reshape(B_, N, 3, self.num_head, C // self.num_head).permute(2,0,3,1,4)
@@ -69,6 +72,7 @@ class WindowAttention(nn.Module):
         relative_position_bias = self.relative_position_bias_table[self.relative_position_index.view(-1)].view(
             self.window_size[0] * self.window_size[1], self.window_size[0] * self.window_size[1], -1
         )
+        relative_position_bias = relative_position_bias.permute(2,0,1).contiguous()
         # 배치 차원을 추가하여 브로드캐스팅 적용하기 위한 unsqueeze()
         attn += relative_position_bias.unsqueeze(0)
 
