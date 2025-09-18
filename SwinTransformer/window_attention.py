@@ -68,7 +68,6 @@ class WindowAttention(nn.Module):
 
         # self.relative_position_bias_table[self.relative_position_index.view(-1)] : (2401, )로 펼쳐서 각각의 위치에 맞는 index 값을 가져와 table에서 값을 가져온다.
         # 그리고 다시 view()를 통해서 원래 형태로 복원한다 ( 즉 각 위치에 맞는 bias를 가져오게 된다. )
-        # 
         relative_position_bias = self.relative_position_bias_table[self.relative_position_index.view(-1)].view(
             self.window_size[0] * self.window_size[1], self.window_size[0] * self.window_size[1], -1
         )
