@@ -143,6 +143,7 @@ class SwinTransformerBlock(nn.Module):
         x = shortcut + self.drop_path(x)
 
         x = x + self.drop_path(self.mlp(self.norm2(x)))
+        # reutnr 하는 데이터의 크기는 [B, H * W, C] 이다.
         return x
 
 

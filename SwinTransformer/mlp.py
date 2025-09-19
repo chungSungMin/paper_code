@@ -1,11 +1,11 @@
 import torch.nn as nn 
 
-class Mlp(nn.MOdule):
-    def __init__(self, in_features, hidden_features=None, out_features=None, act_layer=nn.GELU, drop=0.):
+class Mlp(nn.Module):
+    def __init__(self, in_feature, hidden_features=None, out_features=None, act_layer=nn.GELU, drop=0.):
         super().__init__()
-        out_features = out_features or in_features
-        hidden_features = hidden_features or in_features
-        self.fc1 = nn.Linear(in_features, hidden_features)
+        out_features = out_features or in_feature
+        hidden_features = hidden_features or in_feature
+        self.fc1 = nn.Linear(in_feature, hidden_features)
         self.act1 = act_layer()
         self.fc2 = nn.Linear(hidden_features, out_features)
         self.drop = nn.Dropout(drop)

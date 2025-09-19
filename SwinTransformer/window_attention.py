@@ -4,12 +4,12 @@ from timm.models.layers import trunc_normal_
 
 
 class WindowAttention(nn.Module):
-    def __init__(self, dim, window_size, num_head, qkv_bias=True, qk_scale=None, attn_drop=0, proj_drop=0):
+    def __init__(self, dim, window_size, num_heads, qkv_bias=True, qk_scale=None, attn_drop=0, proj_drop=0):
         super().__init__()
         self.dim = dim
         self.window_size = window_size
-        self.num_head = num_head
-        head_dim = dim // num_head
+        self.num_heads = num_heads
+        head_dim = dim // num_heads
         self.scale = qk_scale or head_dim ** -0.5
 
         # relative_position_bias_table (window_size=7가정)
@@ -19,7 +19,7 @@ class WindowAttention(nn.Module):
             그래서 각 head별로 169개의 상대좌표 표현 테이블을 생성하기 위해서 아래와 같은 수식을 활용하게 됩니다.
         """
         self.relative_position_bias_table = nn.Parameter(
-            torch.zeros((2*window_size[0]-1) * (2 * window_size[1] -1) , num_head)
+            torch.zeros((2*window_size[0]-1) * (2 * window_size[1] -1) , num_heads)
         )
 
         coords_h = torch.arange(self.window_size[0])
@@ -58,7 +58,7 @@ class WindowAttention(nn.Module):
         # C : 임베딩 채널 
         B_, N, C = x.shape
         # qkv(x) -> [ B_, N, 3, num_h, head별 채널 ] -> [3, B_, num_h, N, head별 채널 ]
-        qkv = self.qkv(x).reshape(B_, N, 3, self.num_head, C // self.num_head).permute(2,0,3,1,4)
+        qkv = self.qkv(x).reshape(B_, N, 3, self.num_heads, C // self.num_heads).permute(2,0,3,1,4)
         q, k, v = qkv[0], qkv[1], qkv[2]
 
         # q,k,v 각각 [B_, num_h, N, head별 채널] 크기를 갖는다.
@@ -79,8 +79,8 @@ class WindowAttention(nn.Module):
             nW = mask.shape[0]
             # attn : [B_, num_heads, N, N] -> [B, num_window, num_heads, N, N ]
             # mask : [nW, N, N ] -> [1, num_window, 1, N, N]
-            attn = attn.view(B_ // nW, nW, self.num_head, N, N ) + mask.unsqueeze(1).unsqueeze(0)
-            attn = attn.view(-1, self.num_head, N, N)
+            attn = attn.view(B_ // nW, nW, self.num_heads, N, N ) + mask.unsqueeze(1).unsqueeze(0)
+            attn = attn.view(-1, self.num_heads, N, N)
             attn = self.softmax(attn)
         else:
             attn = self.softmax(attn)
